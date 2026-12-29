@@ -1,0 +1,50 @@
+gradle.projectsEvaluated {
+    def app = rootProject.findProject(':app')
+    if (app != null) {
+        app.tasks.matching { it.name.startsWith('buildCMakeDebug') || it.name.startsWith('buildCMakeRelWithDebInfo') }.all { buildTask ->
+            buildTask.doFirst {
+                def abiMatcher = buildTask.name =~ /\[(.+)\]$/
+                if (!abiMatcher.find()) {
+                    throw new GradleException("Could not determine ABI for ${buildTask.name}")
+                }
+
+                def abi = abiMatcher.group(1)
+                def metadataFiles = ['Debug', 'RelWithDebInfo'].collect { variant ->
+                    fileTree(new File(app.projectDir, ".cxx/${variant}")) {
+                        include '**/metadata_generation_command.txt'
+                    }.files
+                }.flatten()
+                def metadata = metadataFiles
+                    .findAll { file ->
+                        file.readLines('UTF-8').any { it.trim() == "-DANDROID_ABI=${abi}" }
+                    }
+                    .max { it.lastModified() }
+                if (metadata == null) {
+                    throw new GradleException("Could not find CMake metadata for ABI ${abi}")
+                }
+
+                def cmakeCache = new File(metadata.parentFile, 'CMakeCache.txt')
+                def cmakeEntry = cmakeCache.readLines('UTF-8')
+                    .find { it.startsWith('CMAKE_COMMAND:INTERNAL=') }
+                if (cmakeEntry == null) {
+                    throw new GradleException("Could not find CMake executable for ABI ${abi}")
+                }
+
+                def cmake = cmakeEntry.substring('CMAKE_COMMAND:INTERNAL='.length())
+                def cmakeArgs = metadata.readLines('UTF-8')
+                    .collect { it.trim() }
+                    .findAll { it.startsWith('-') }
+                cmakeArgs.add('-DCMAKE_OBJECT_PATH_MAX=250')
+
+                def process = new ProcessBuilder(([cmake] + cmakeArgs) as List<String>)
+                    .directory(metadata.parentFile)
+                    .inheritIO()
+                    .start()
+                def result = process.waitFor()
+                if (result != 0) {
+                    throw new GradleException("CMake path adjustment failed for ABI ${abi} with exit code ${result}")
+                }
+            }
+        }
+    }
+}

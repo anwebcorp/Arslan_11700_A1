@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "MeatMunchersGo",
+    "slug": "meat-munchers-go",
+    "version": "1.0.2",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/brand/app-icon.png",
+    "android": {
+      "package": "com.meatmunchersgo.mobile",
+      "versionCode": 3,
+      "usesCleartextTraffic": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "backgroundColor": "#1E2B22"
+      }
+    },
+    "plugins": [
+      "./plugins/withAndroidCleartext",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash-logo.png",
+          "imageWidth": 300,
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F4EF"
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/brand/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "540f9339-2875-4553-af49-c243137f61d5"
+      }
+    },
+    "owner": "arslankhan09"
+  }
+}

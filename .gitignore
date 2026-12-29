@@ -1,0 +1,13 @@
+node_modules/
+.expo/
+dist/
+server/
+android/.gradle/
+android/app/.cxx/
+android/app/build/
+.env
+.env.*
+!.env.example
+*.apk
+*.aab
+*.log
